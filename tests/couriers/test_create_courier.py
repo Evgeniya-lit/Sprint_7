@@ -1,6 +1,7 @@
 import pytest
 import allure
 from conftest import api
+from data import TEXT_ERROR_ALL_FIELDS, TEXT_ERROR_DUPLICAT_COURIER
 
 class TestCreateCourier:
 
@@ -14,7 +15,7 @@ class TestCreateCourier:
     def test_cannot_create_two_identical_couriers(self, api, created_and_delete_courier):
         courier_data, courier_id, response = created_and_delete_courier
         courier_data_2, status_code_2 = api.create_courier(params=courier_data)
-        assert status_code_2 == 409 and courier_data_2["message"] == "Этот логин уже используется. Попробуйте другой."
+        assert status_code_2 == 409 and courier_data_2["message"] == TEXT_ERROR_DUPLICAT_COURIER
 
     @allure.title("Для создания курьера необходимо передать все обязательные поля")
     @pytest.mark.parametrize("missing_field", ["login", "password"])
@@ -23,7 +24,7 @@ class TestCreateCourier:
         incomplete_data = full_data.copy()
         del incomplete_data[missing_field]
         courier_data, status_code = api.create_courier(params=incomplete_data)
-        assert status_code == 400 and courier_data["message"] == "Недостаточно данных для создания учетной записи"
+        assert status_code == 400 and courier_data["message"] == TEXT_ERROR_ALL_FIELDS
 
     @allure.title("Нельзя создать курьера с существующим логином")
     def test_cannot_create_courier_with_duplicate_login(self, api, created_and_delete_courier):
@@ -31,4 +32,4 @@ class TestCreateCourier:
         duplicate_data = api.generate_courier_data().copy()
         duplicate_data["login"] = first_courier_data["login"]
         response_2, status_code_2 = api.create_courier(params=duplicate_data)
-        assert status_code_2 == 409 and response_2.get("message") == "Этот логин уже используется. Попробуйте другой."
+        assert status_code_2 == 409 and response_2.get("message") == TEXT_ERROR_DUPLICAT_COURIER

@@ -1,9 +1,9 @@
 import random
 import allure
-import string
 import requests
 from datetime import date, timedelta
 from data import BASE_URL, ORDER_URL, METRO_STATIONS, COLORS
+from helpers import generate_random_string
 
 class OrderMethods:
 
@@ -19,8 +19,7 @@ class OrderMethods:
 
     @staticmethod
     def generate_order_data():
-        def generate_random_string(length):
-            return ''.join(random.choice(string.ascii_lowercase) for _ in range(length))
+
         delivery_date = (date.today() + timedelta(days=random.randint(1, 30))).isoformat()
         return {
             "firstName": generate_random_string(8).capitalize(),

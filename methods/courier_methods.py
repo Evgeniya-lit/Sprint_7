@@ -1,8 +1,7 @@
 import json
 import allure
 import requests
-import random
-import string
+from helpers import generate_random_string
 from data import BASE_URL, COURIER_URL
 
 class CourierMethods:
@@ -27,9 +26,6 @@ class CourierMethods:
 
     @staticmethod
     def generate_courier_data():
-        def generate_random_string(length):
-            letters = string.ascii_lowercase
-            return ''.join(random.choice(letters) for i in range(length))
         return {
             "login": generate_random_string(10),
             "password": generate_random_string(10),
@@ -38,15 +34,11 @@ class CourierMethods:
 
     @allure.step("Создать валидного курьера")
     def create_valid_courier(self, api):
-        login = "test_user_12"
-        password = "pass123"
-        response, status = api.courier_login(login=login, password=password)
-        if status != 200:
-            courier_data = api.generate_courier_data()
-            courier_data["login"] = login
-            courier_data["password"] = password
-            response, status = api.create_courier(params=courier_data)
-        return login, password, status
+        courier_data = api.generate_courier_data()
+        courier_data["login"] = "test_user_12"
+        courier_data["password"] = "pass123"
+        response, status = api.create_courier(params=courier_data)
+        return courier_data["login"], courier_data["password"], status
 
     @allure.step("Удалить курьера")
     def courier_delete(self, courier_id):
